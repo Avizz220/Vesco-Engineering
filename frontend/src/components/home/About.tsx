@@ -1,128 +1,86 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Image from 'next/image'
-import { useInView } from '@/hooks/useInView'
+import { Reveal } from '@/components/motion/primitives'
+import { BadgeCheck, PencilRuler, Search, Wrench } from 'lucide-react'
+import { PROCESS } from '@/data/company'
 
-const About = () => {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  })
+const STEP_ICONS = [Search, PencilRuler, Wrench, BadgeCheck]
 
-  const features = [
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto mb-4 relative">
-          <Image
-            src="/robot-hand.png"
-            alt="Robotics & Automation"
-            fill
-            className="object-contain"
-          />
-        </div>
-      ),
-      title: 'Robotics & Automation',
-      description: 'Building intelligent robots and automated systems for real-world applications.',
-    },
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto mb-4 relative">
-          <Image
-            src="/ai-robot.png"
-            alt="Artificial Intelligence"
-            fill
-            className="object-contain"
-          />
-        </div>
-      ),
-      title: 'Artificial Intelligence',
-      description: 'Developing AI-powered solutions to solve complex problems efficiently.',
-    },
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto mb-4 relative">
-          <Image
-            src="/market-research.png"
-            alt="Innovation & Research"
-            fill
-            className="object-contain"
-          />
-        </div>
-      ),
-      title: 'Innovation & Research',
-      description: 'Pioneering new technologies and conducting cutting-edge research.',
-    },
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto mb-4 relative">
-          <Image
-            src="/growth.png"
-            alt="Competition Success"
-            fill
-            className="object-contain"
-          />
-        </div>
-      ),
-      title: 'Competition Success',
-      description: 'Consistently winning national and international engineering competitions.',
-    },
-  ]
-
+export default function About() {
   return (
-    <section ref={ref} className="py-12 sm:py-16 md:py-20 bg-white">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-10 sm:mb-12 md:mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3 sm:mb-4">
-            About VES
-          </h2>
-          <div className="w-20 sm:w-24 h-1 bg-orange-500 mx-auto mb-4 sm:mb-6"></div>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto px-2">
-            VES (Vincere Engineering Services) is a engineering team
-            committed to excellence, innovation, and making a positive impact through technology.
-          </p>
-        </motion.div>
+    <section id="about" className="relative scroll-mt-16 border-t border-ink/10 py-20 sm:py-28">
+      <div className="shell">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <Reveal className="lg:col-span-5">
+            <p className="eyebrow">About VES</p>
+            <h2 className="h-section mt-4">
+              Vincere, <span className="text-volt-600">to conquer.</span>
+            </h2>
+            <p className="lead mt-6">
+              VES is a team of engineers about one thing: engineering the future. We take on the practical work, wiring homes and factories,
+              alongside the new, building software, connected devices and AI, and we hold both to the same standard.
+            </p>
+          </Reveal>
 
-        {/* Features Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8 mb-8 sm:mb-10 md:mb-12">
-          {features.map((feature, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="text-center p-4 sm:p-6 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-300 border border-gray-200"
-            >
-              {feature.icon}
-              <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
-              <p className="text-sm sm:text-base text-gray-600">{feature.description}</p>
-            </motion.div>
-          ))}
+          <Reveal delay={0.1} className="lg:col-span-6 lg:col-start-7">
+            <div className="relative overflow-hidden rounded-2xl bg-night p-7 text-white sm:p-9">
+              <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-volt/30 blur-3xl" />
+              <p className="eyebrow-dark relative">Our mission</p>
+              <p className="relative mt-5 font-display text-2xl font-medium leading-snug tracking-[-0.02em] text-white sm:text-[1.7rem]">
+                To deliver efficient, reliable and innovative engineering solutions and services through technology-driven approaches.
+              </p>
+            </div>
+          </Reveal>
         </div>
 
-        {/* Mission Statement */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl p-5 sm:p-8 md:p-12 border border-gray-200"
-        >
-          <div className="max-w-4xl mx-auto">
-            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 sm:mb-6 text-center">Our Mission</h3>
-            <p className="text-base sm:text-lg text-gray-700 leading-relaxed text-center">
-              To deliver efficient, reliable, and innovative engineering solutions and services through technology-driven approaches.
-            </p>
-          </div>
-        </motion.div>
+        <div className="mt-20">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">How we work</p>
+              <h3 className="mt-3 font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">From the first visit to the hand over.</h3>
+            </div>
+          </Reveal>
+
+          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {PROCESS.map((p, i) => {
+              const Icon = STEP_ICONS[i]
+              return (
+                <motion.li
+                  key={p.title}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ duration: 0.8, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="group relative"
+                >
+                  <div className="relative h-full overflow-hidden rounded-2xl border border-ink/10 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-volt/40 hover:shadow-[0_30px_60px_-35px_rgba(23,70,156,0.55)]">
+                    {/* blue bar that fills across the top on hover */}
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-volt transition-transform duration-500 group-hover:scale-x-100" />
+                    <span aria-hidden="true" className="absolute -bottom-5 right-4 font-display text-[6rem] font-semibold leading-none text-ink/[0.05]">
+                      {i + 1}
+                    </span>
+                    <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-volt-50 text-volt-600 transition-colors duration-300 group-hover:bg-volt group-hover:text-white">
+                      <Icon className="h-6 w-6" strokeWidth={1.75} />
+                    </span>
+                    <h4 className="relative mt-6 font-display text-xl font-medium tracking-tight text-ink">{p.title}</h4>
+                    <p className="relative mt-2 text-[15px] leading-relaxed text-ink/60">{p.text}</p>
+                  </div>
+                  {/* arrow to the next step (desktop) */}
+                  {i < PROCESS.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-[14px] top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-ink/10 bg-canvas text-xs text-volt-600 lg:flex"
+                    >
+                      →
+                    </span>
+                  )}
+                </motion.li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   )
 }
-
-export default About

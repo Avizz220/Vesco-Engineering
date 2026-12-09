@@ -20,7 +20,7 @@ const ComingSoonModal = ({ isOpen, onClose, serviceName }: ComingSoonModalProps)
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 z-50"
+            className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
           />
 
           {/* Modal */}
@@ -30,38 +30,38 @@ const ComingSoonModal = ({ isOpen, onClose, serviceName }: ComingSoonModalProps)
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="bg-white rounded-lg shadow-xl max-w-md w-full"
+              className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
             >
               {/* Header */}
-              <div className="flex items-center justify-between p-6 border-b">
-                <h2 className="text-2xl font-bold text-gray-900">{serviceName}</h2>
+              <div className="flex items-center justify-between border-b border-ink/10 p-6">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">{serviceName}</h2>
                 <button
                   onClick={onClose}
-                  className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                  className="rounded-full p-2 transition-colors hover:bg-mist"
                 >
-                  <X className="w-5 h-5 text-gray-500" />
+                  <X className="h-5 w-5 text-ink/50" />
                 </button>
               </div>
 
               {/* Content */}
               <div className="p-6">
                 <div className="mb-6">
-                  <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-sm font-semibold rounded-full mb-4">
+                  <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-600">
                     Coming Soon
                   </span>
-                  <p className="text-gray-600 text-base">
-                    We're working hard to bring you <span className="font-semibold text-gray-900">{serviceName}</span>. 
+                  <p className="text-base text-ink/65">
+                    We're working hard to bring you <span className="font-semibold text-ink">{serviceName}</span>. 
                     Get in touch with us for more information or to be notified when we launch.
                   </p>
                 </div>
 
-                <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                  <h3 className="font-semibold text-gray-900 mb-3">Contact Us</h3>
+                <div className="mb-6 rounded-2xl bg-mist p-5">
+                  <h3 className="mb-3 font-semibold text-ink">Contact Us</h3>
                   
                   <div className="space-y-3">
                     <a
-                      href="mailto:contact@ves.lk"
-                      className="flex items-center gap-3 text-gray-700 hover:text-blue-600 transition-colors"
+                      href="mailto:contact@vesco.lk"
+                      className="flex items-center gap-3 text-ink/75 transition-colors hover:text-ink"
                     >
                       <Mail className="w-4 h-4" />
                       <span className="text-sm">contact@vesco.lk</span>
@@ -69,7 +69,7 @@ const ComingSoonModal = ({ isOpen, onClose, serviceName }: ComingSoonModalProps)
                     
                     <a
                       href="tel:0711103585"
-                      className="flex items-center gap-3 text-gray-700 hover:text-blue-600 transition-colors"
+                      className="flex items-center gap-3 text-ink/75 transition-colors hover:text-ink"
                     >
                       <Phone className="w-4 h-4" />
                       <span className="text-sm">0711103585</span>
@@ -79,7 +79,7 @@ const ComingSoonModal = ({ isOpen, onClose, serviceName }: ComingSoonModalProps)
 
                 <button
                   onClick={onClose}
-                  className="w-full py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                  className="btn-primary w-full"
                 >
                   Close
                 </button>

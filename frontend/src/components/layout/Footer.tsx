@@ -1,48 +1,109 @@
-'use client'
-
-import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import Image from 'next/image'
+import { COMPANY, ELECHUB, SERVICES, SOCIALS } from '@/data/company'
+import LocalTime from './LocalTime'
+import SocialIcon from './SocialIcon'
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear()
-  const pathname = usePathname()
+export default function Footer() {
+  const year = new Date().getFullYear()
 
   return (
-    <>
-      {/* CTA Section */}
-      <section className="relative overflow-hidden text-white py-10 sm:py-12 md:py-16">
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-900" />
-        <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-blue-500/15 blur-3xl" />
-        <div className="absolute -right-10 top-6 h-40 w-40 rounded-full bg-cyan-400/15 blur-3xl" />
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4">
-            Need Engineering Solutions?
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-6 sm:mb-8 px-2">
-            We're ready to bring your projects to life with innovative technology and expertise.
-          </p>
-          <Link
-            href="/contact"
-            className="inline-block bg-white text-blue-600 px-8 sm:px-10 py-3 sm:py-4 rounded-lg font-semibold text-base sm:text-lg hover:bg-gray-100 transition-all duration-300 shadow-lg"
-          >
-            Contact Us
-          </Link>
-        </div>
-      </section>
+    <footer className="relative overflow-hidden bg-night-900 text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(30deg, #fff 0 1px, transparent 1px 44px), repeating-linear-gradient(150deg, #fff 0 1px, transparent 1px 44px)',
+        }}
+      />
 
-      {/* Footer */}
-      <footer className="bg-gray-800 text-white py-6 sm:py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 text-center">
-          <p className="text-base sm:text-lg mb-2 inline-flex items-center gap-3 flex-wrap justify-center">
-            &copy; {currentYear} Team <span className="text-white font-bold">VES</span>. All rights reserved.
-           
-          </p>
-          <p className="text-sm sm:text-base text-gray-400">Vincere Engineering Services</p>
+      <div className="shell relative pb-10 pt-16 sm:pt-20">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Image src="/brand/ves-full-white.png" alt="Vincere Engineering Services" width={911} height={404} className="h-16 w-auto" />
+            <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-white/60">
+              A team of engineers building what comes next: electrical installations, software, intelligent systems and the tools that tie them
+              together.
+            </p>
+            <div className="mt-6 flex gap-2">
+              {SOCIALS.map((s) => (
+                <a
+                  key={s.href}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white/70 transition-colors hover:border-volt-400 hover:text-volt-300"
+                >
+                  <SocialIcon label={s.label} />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <p className="text-sm font-semibold text-gold">Services</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+                {SERVICES.map((s) => (
+                  <li key={s.id}>
+                    <Link href={`/#${s.id}`} className="transition-colors hover:text-white">
+                      {s.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-gold">Platform</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+                <li>
+                  <Link href="/#elechub" className="transition-colors hover:text-white">
+                    {ELECHUB.name}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#about" className="transition-colors hover:text-white">
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="transition-colors hover:text-white">
+                    Contact
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <p className="text-sm font-semibold text-gold">Contact</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+                <li>
+                  <a href={`mailto:${COMPANY.email}`} className="transition-colors hover:text-white">
+                    {COMPANY.email}
+                  </a>
+                </li>
+                <li>
+                  <a href={COMPANY.phoneHref} className="transition-colors hover:text-white">
+                    {COMPANY.phone}
+                  </a>
+                </li>
+                <li>{COMPANY.location}</li>
+              </ul>
+            </div>
+          </div>
         </div>
-      </footer>
-    </>
+
+        <div className="mt-16 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {COMPANY.name}
+          </p>
+          <p className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+            Local time <LocalTime showDate={false} className="text-white/70" />
+          </p>
+        </div>
+      </div>
+    </footer>
   )
 }
-
-export default Footer

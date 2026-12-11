@@ -2,228 +2,144 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
+import { AnimatePresence, motion } from 'framer-motion'
 
-const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [currentDateTime, setCurrentDateTime] = useState<Date | null>(null)
+/** `section` links scroll on the home page and navigate there from other pages. */
+const LINKS = [
+  { label: 'Services', href: '/#services', section: 'services' },
+  { label: 'ELEC-HUB', href: '/#elechub', section: 'elechub' },
+  { label: 'About', href: '/#about', section: 'about' },
+  { label: 'Contact', href: '/contact' },
+] as const
+
+type NavLink = (typeof LINKS)[number]
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Live real-time clock updating every second
+  // Arriving on the home page with a #hash: scroll to that section once it exists
   useEffect(() => {
-    setCurrentDateTime(new Date())
-    const timer = setInterval(() => {
-      setCurrentDateTime(new Date())
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [])
-
-  // Handle scroll to services section when navigating from other pages
-  useEffect(() => {
-    if (pathname === '/' && window.location.hash === '#services') {
-      setTimeout(() => {
-        const servicesSection = document.getElementById('services')
-        if (servicesSection) {
-          servicesSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      }, 100)
-    }
+    if (pathname !== '/') return
+    const id = window.location.hash.replace('#', '')
+    if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
   }, [pathname])
 
-  const formattedDate = currentDateTime
-    ? currentDateTime.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : ''
+  useEffect(() => setOpen(false), [pathname])
 
-  const formattedTime = currentDateTime
-    ? currentDateTime.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-      })
-    : ''
-
-  const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/projects', label: 'Projects' },
-    { href: '/#services', label: 'Services' },
-    { href: '/contact', label: 'Contact' },
-  ]
-
-  const handleNavClick = (href: string) => {
-    if (href === '/') {
-      router.push('/')
-      return
+  // Lock page scroll while the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
     }
+  }, [open])
 
-    if (href === '/#services') {
-      if (pathname !== '/') {
-        router.push('/#services')
-      } else {
-        const servicesSection = document.getElementById('services')
-        if (servicesSection) {
-          servicesSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      }
-      return
-    }
-
-    router.push(href)
+  const go = (e: React.MouseEvent, link: NavLink) => {
+    setOpen(false)
+    if (!('section' in link)) return
+    e.preventDefault()
+    if (pathname !== '/') router.push(link.href)
+    else document.getElementById(link.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? 'bg-white/95 shadow-md backdrop-blur-md' : 'bg-white'
+        className={`sticky top-0 z-50 border-b border-white/15 transition-colors duration-300 ${
+          scrolled || open ? 'bg-night/95 backdrop-blur-md' : 'bg-transparent'
         }`}
       >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <Link href="/" className="text-3xl font-bold hover:opacity-90 transition-all flex items-center gap-2 pl-0">
-              <Image
-                src="/WITH TEXT.png"
-                alt="VES logo"
-                width={420}
-                height={140}
-                className="h-12 sm:h-14 lg:h-16 w-auto origin-left scale-[1.45] sm:scale-[1.65] lg:scale-[1.8]"
-                priority
-              />
+        <div className="shell flex h-16 items-center justify-between gap-6">
+          <Link href="/" className="flex items-center gap-3" aria-label="VES home">
+            <Image src="/brand/ves-mark-white.png" alt="VES" width={650} height={274} priority className="h-7 w-auto" />
+            <span className="hidden border-l border-white/20 pl-3 text-[11px] font-medium leading-tight text-white/60 sm:block">
+              Vincere
+              <br />
+              Engineering Services
+            </span>
+          </Link>
+
+          <ul className="hidden items-center gap-1 md:flex">
+            {LINKS.map((l) => {
+              const active = !('section' in l) && pathname === l.href
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    onClick={(e) => go(e, l)}
+                    className={`rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors ${
+                      active ? 'text-white' : 'text-white/65 hover:text-white'
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="flex items-center gap-2">
+            <Link href="/contact" className="btn-primary hidden !py-2 md:inline-flex">
+              Start a project <span aria-hidden="true">→</span>
             </Link>
-
-            {/* Navigation Links with more generous horizontal gap */}
-            <div className="hidden lg:flex items-center space-x-12 xl:space-x-16">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  prefetch={true}
-                  onClick={(e) => {
-                    if (link.href === '/#services') {
-                      e.preventDefault()
-                      handleNavClick(link.href)
-                    }
-                  }}
-                  className={`text-base xl:text-lg font-medium transition-colors hover:text-primary-600 ${
-                    pathname === link.href ? 'text-primary-600 font-semibold' : 'text-gray-700'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-
-            {/* Date & Time Display without border or background pill */}
-            <div className="hidden lg:flex items-center gap-2 text-sm xl:text-base font-medium select-none">
-              <span className="font-semibold text-gray-900 tracking-tight">
-                {formattedTime}
-              </span>
-              <span className="text-gray-300">·</span>
-              <span className="text-gray-600 whitespace-nowrap">
-                {formattedDate}
-              </span>
-            </div>
-
-            {/* Mobile Menu Button */}
             <button
-              className="lg:hidden text-gray-700 p-1"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle mobile menu"
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/5 md:hidden"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
             >
-              {isMobileMenuOpen ? (
-                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
+              <span className={`absolute h-px w-4 bg-white transition-transform duration-300 ${open ? 'rotate-45' : '-translate-y-1'}`} />
+              <span className={`absolute h-px w-4 bg-white transition-transform duration-300 ${open ? '-rotate-45' : 'translate-y-1'}`} />
             </button>
           </div>
         </div>
       </nav>
 
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-[100] lg:hidden bg-white">
-          <div className="container mx-auto px-6 py-6">
-            {/* Mobile Header */}
-            <div className="flex items-center justify-between mb-8">
-              <Link href="/" className="text-3xl font-bold hover:opacity-90 transition-all flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
-                <Image
-                  src="/WITH TEXT.png"
-                  alt="VES logo"
-                  width={480}
-                  height={160}
-                  className="h-24 sm:h-32 w-auto"
-                  priority
-                />
-              </Link>
-              <button
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-gray-700 p-2"
-                aria-label="Close mobile menu"
-              >
-                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Mobile Navigation Links */}
-            <div className="flex flex-col space-y-6 mb-8">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  prefetch={true}
-                  onClick={(e) => {
-                    setIsMobileMenuOpen(false)
-                    if (link.href === '/#services') {
-                      e.preventDefault()
-                      handleNavClick(link.href)
-                    }
-                  }}
-                  className={`text-xl font-medium transition-colors hover:text-primary-600 ${
-                    pathname === link.href ? 'text-primary-600 font-semibold' : 'text-gray-700'
-                  }`}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 bottom-0 top-16 z-40 bg-night md:hidden"
+          >
+            <ul className="shell flex flex-col pt-6">
+              {LINKS.map((l, i) => (
+                <motion.li
+                  key={l.href}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 * i }}
+                  className="border-b border-white/10"
                 >
-                  {link.label}
-                </Link>
+                  <Link href={l.href} onClick={(e) => go(e, l)} className="block py-5">
+                    <span className="font-display text-3xl font-medium tracking-tight text-white">{l.label}</span>
+                  </Link>
+                </motion.li>
               ))}
+            </ul>
+            <div className="shell mt-8">
+              <Link href="/contact" className="btn-primary w-full">
+                Start a project <span aria-hidden="true">→</span>
+              </Link>
             </div>
-
-            {/* Mobile Date & Time */}
-            <div className="flex items-center justify-between pt-6 border-t border-gray-100 text-sm font-medium">
-              <span className="font-semibold text-gray-900 tabular-nums">
-                {formattedTime}
-              </span>
-              <span className="text-gray-500">
-                {formattedDate}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
-
-export default Navbar

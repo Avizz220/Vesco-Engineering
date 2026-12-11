@@ -1,15 +1,20 @@
-import Hero from '@/components/home/Hero'
-import Stats from '@/components/home/Stats'
+import Film from '@/components/home/Film'
+import ServiceModules, { ServicesOverview } from '@/components/home/ServiceModules'
+import ElecHubHero from '@/components/home/ElecHubHero'
+import ElecHubTour from '@/components/home/ElecHubTour'
 import About from '@/components/home/About'
-import ProjectSlider from '@/components/home/ProjectSlider'
+import CallToAction from '@/components/home/CallToAction'
 
 export default function Home() {
   return (
     <main className="min-h-screen">
-      <Hero />
-      <Stats />
-      <ProjectSlider />
+      <Film />
+      <ServicesOverview />
+      <ElecHubHero />
+      <ElecHubTour />
+      <ServiceModules />
       <About />
+      <CallToAction />
     </main>
   )
 }

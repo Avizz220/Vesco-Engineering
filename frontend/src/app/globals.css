@@ -2,69 +2,206 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * VES design tokens: technical-drawing look.
+ * Light grey "canvas", navy line work, gold accents, monospace labels.
+ * (The old prefers-color-scheme override was removed: it turned body text
+ * white for visitors in dark mode while the page backgrounds stayed light.)
+ */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 255, 255, 255;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+  --ink: 12 23 41;
+  --gold: 229 168 0;
+  --canvas: 241 241 243;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: rgb(var(--ink));
+  background: rgb(var(--canvas));
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading;
+    @apply font-display;
   }
+
+  ::selection {
+    background: rgb(var(--gold) / 0.3);
+    color: rgb(var(--ink));
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  /* Small section label above a heading */
+  .eyebrow {
+    @apply text-sm font-semibold text-volt-600;
+  }
+  .eyebrow-dark {
+    @apply text-[15px] font-semibold tracking-wide text-volt-300;
+  }
+  .meta {
+    @apply text-xs font-medium text-ink/50;
+  }
+
+  /* Type scale */
+  .h-hero {
+    @apply font-display text-[2.6rem] font-medium leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.5rem];
+  }
+  .h-section {
+    @apply font-display text-3xl font-medium leading-[1.1] tracking-[-0.03em] text-ink sm:text-[2.6rem];
+  }
+  .lead {
+    @apply text-base leading-relaxed text-ink/65 sm:text-[17px];
+  }
+  .lead-dark {
+    @apply text-base leading-relaxed text-white/65 sm:text-[17px];
+  }
+  .numeral {
+    @apply font-display font-light leading-none tracking-[-0.05em] text-ink;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-display text-[15px] font-medium tracking-tight transition-all duration-200 hover:-translate-y-0.5;
+  }
+  .btn-primary {
+    @apply btn bg-volt-700 text-white shadow-[0_10px_30px_-12px_rgba(20,63,142,0.8)] ring-1 ring-inset ring-white/10 hover:bg-volt-600;
+  }
+  .btn-secondary {
+    @apply btn border border-ink/15 bg-white text-ink hover:border-volt/50 hover:text-volt-600;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-ink shadow-[0_10px_30px_-12px_rgba(229,168,0,0.8)] hover:bg-gold-400;
+  }
+  /* on dark backgrounds */
+  .btn-ghost {
+    @apply btn border border-white/20 bg-white/5 text-white backdrop-blur hover:border-white/50 hover:bg-white/10;
+  }
+
+  .panel {
+    @apply relative rounded-2xl border border-ink/10 bg-white;
+  }
+
+  /* Isometric grid (lines at 30° and 150°) */
+  .iso-grid {
+    background-image:
+      repeating-linear-gradient(30deg, rgb(28 95 208 / 0.09) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(150deg, rgb(28 95 208 / 0.09) 0 1px, transparent 1px 44px);
+  }
+  .iso-grid-faint {
+    background-image:
+      repeating-linear-gradient(30deg, rgb(28 95 208 / 0.06) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(150deg, rgb(28 95 208 / 0.06) 0 1px, transparent 1px 44px);
+  }
+
+  /* Form */
+  .field {
+    @apply w-full rounded-md border border-ink/15 bg-white px-4 py-2.5 text-[15px] text-ink placeholder:text-ink/35
+      transition-all duration-200 focus:border-volt focus:outline-none focus:ring-4 focus:ring-volt/15;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink/75;
+  }
+}
+
+/* ---- Line-art animation helpers (used inside the SVG scenes) ---- */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes ring {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes trace {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1600; }
+}
+@keyframes grid-drift {
+  to { transform: translate3d(88px, 0, 0); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }
 
 @layer utilities {
+  .anim-flow { stroke-dasharray: 6 14; animation: flow 1.2s linear infinite; }
+  .anim-flow-slow { stroke-dasharray: 4 10; animation: flow 2.4s linear infinite; }
+  .anim-blink { animation: blink 2s ease-in-out infinite; }
+  .anim-bob { animation: bob 4s ease-in-out infinite; transform-box: fill-box; }
+  .anim-ring { animation: ring 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  /* 88px = one full period of both grid line sets horizontally, so the loop is seamless */
+  .anim-trace { animation: trace var(--dur, 6s) linear infinite; animation-delay: var(--delay, 0s); }
+  .anim-grid-drift { animation: grid-drift 14s linear infinite; }
+  .anim-sway { animation: sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+
+  /* Pause every CSS animation inside a scene that is off screen */
+  [data-active='false'] * {
+    animation-play-state: paused !important;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
+
+  .marquee-paused:hover .animate-marquee,
+  .marquee-paused:hover .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
 }
 
-/* Custom scrollbar */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 10px;
 }
-
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100;
+  background: rgb(var(--canvas));
 }
-
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-400 rounded-full;
+  background: rgb(var(--ink) / 0.25);
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--canvas));
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-500;
+  background: rgb(var(--ink) / 0.5);
 }
 
-/* Hide scrollbar for elements with scrollbar-hide class */
 .scrollbar-hide {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
-
 .scrollbar-hide::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari and Opera */
+  display: none;
 }
